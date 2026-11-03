@@ -39,6 +39,11 @@ public final class RepairInstrumentation extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
+            if("xmltv".equals(suite)) {
+                checks=XmltvDemoChecks.run(this);
+                result.putString("stream","\nPASS: "+checks+" XMLTV demo assertions; suite=xmltv completed.\n");
+                finish(Activity.RESULT_OK,result);return;
+            }
             getTargetContext().getSharedPreferences("settings",0).edit().putString("catalogUrl","").putString("updateUrl","").putString("lastChannel","CCTV4K.cn").commit();
             activity=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             await(()->field(activity,"catalog")!=null,10000);

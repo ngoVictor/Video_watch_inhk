@@ -1,11 +1,13 @@
 # 当前基线
 
+2026-11-03 本地 [XMLTV 节目单 demo](../reviews/2026-11-03-xmltv-demo.md)完成，位于 codex/xmltv-demo 分支。独立 Debug 包从外部 JSON 取得来源/映射，支持 XML/gzip、会话快照、在线刷新和现有节目单展示；真实三频道103条节目逐项对照及318项模拟器断言通过，Android在线成功。core32/Android109、Lint0错误/15警告、Debug APK和文档检查通过。未扩展回看、改变正式 provider 路由或发布；线上版本与家庭设备均未变。试用见[说明](../usage/02-xmltv-demo.md)。
+
 线上版本为 [0.5.0-alpha / 20](https://github.com/ngoVictor/Video_watch_inhk/releases/tag/v0.5.0-alpha)，应用源码标签6c1e940，包名 hk.jiakan.tv，原签名保持。公开 APK SHA-256：c33f197a51107e41edbf8182351d92fa4ad2e19b8a587c2febeb96f57f54fc32。公开发行不带频道或凭据；完整依赖源码分卷附在 Release。
 
-本轮仅修改源码打包工具并整理规范和使用文档，没有修改 Android/core 运行代码，没有重发 APK 或更新线上清单。修复内容：公开源码包拒绝非空内置频道和 .private 目录；与 APK 使用相同目录检查。旧 APK 的播放和频道数据不受影响。
+此前拆分基线整改仅修改源码打包工具并整理规范和使用文档，没有修改 Android/core 运行代码，没有重发 APK 或更新线上清单。修复内容：公开源码包拒绝非空内置频道和 .private 目录；与 APK 使用相同目录检查。旧 APK 的播放和频道数据不受影响。
 
 私用配置、签名与家庭安装包留在本仓库忽略目录。首次迁移采用 U 盘覆盖安装；以后软件和频道独立更新。没有家庭实机或长时观看验证。
 
 验证和清理结果见 [本次审查](../reviews/2026-11-03-baseline.md)。
 
-本轮回归：频道Python74、App工具Python18、core32/Android Debug97通过，Lint0错误/9警告，Debug构建及两仓文档检查通过。线上仍为0.5.0；本轮仅工具和文档整改。
+拆分基线回归：频道Python74、App工具Python18、core32/Android Debug97通过，Lint0错误/9警告，Debug构建及两仓文档检查通过。线上仍为0.5.0；该基线检查仅工具和文档整改。

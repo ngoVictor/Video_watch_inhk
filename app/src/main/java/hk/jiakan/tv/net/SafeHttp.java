@@ -71,6 +71,12 @@ public final class SafeHttp {
         transfer(url,out,limit,maxMillis,headers,request,uri -> (HttpURLConnection)uri.toURL().openConnection(),System::nanoTime);
         return out.toString(StandardCharsets.UTF_8.name());
     }
+    /** Bounded binary response, used by XMLTV whose body may be gzip rather than text. */
+    public static byte[] bytes(String url,int limit,Request request) throws IOException {
+        ByteArrayOutputStream out=new ByteArrayOutputStream();
+        transfer(url,out,limit,30_000,NO_AUTH,request,uri -> (HttpURLConnection)uri.toURL().openConnection(),System::nanoTime);
+        return out.toByteArray();
+    }
     public static void download(String url,File target,int limit) throws IOException { download(url,target,limit,NO_AUTH); }
     public static void download(String url,File target,int limit,RequestHeaders headers) throws IOException { download(url,target,limit,headers,new Request()); }
     public static void download(String url,File target,int limit,RequestHeaders headers,Request request) throws IOException {

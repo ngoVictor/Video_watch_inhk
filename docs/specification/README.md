@@ -3,3 +3,4 @@
 - [01-requirements](01-requirements.md)
 - [02-architecture](02-architecture.md)
 - [03-data-contracts](03-data-contracts.md)
+- [04-xmltv-demo](04-xmltv-demo.md)

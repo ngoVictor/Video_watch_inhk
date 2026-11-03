@@ -1,4 +1,5 @@
 plugins { id 'com.android.application' }
+def xmltvDemo = providers.gradleProperty('xmltvDemo').map { it == 'true' }.getOrElse(false)
 android {
     namespace 'hk.jiakan.tv'
     compileSdk 35
@@ -9,6 +10,7 @@ android {
         testInstrumentationRunner 'hk.jiakan.tv.RepairInstrumentation'
         versionCode = Integer.parseInt((project.findProperty('appVersionCode') ?: '20').toString())
         versionName = (project.findProperty('appVersionName') ?: '0.5.0-alpha').toString()
+        manifestPlaceholders = [mainActivityEnabled: 'true', xmltvDemoEnabled: 'false']
     }
     signingConfigs {
         release {
@@ -20,7 +22,16 @@ android {
             }
         }
     }
-    buildTypes { release { signingConfig signingConfigs.release } }
+    buildTypes {
+        debug {
+            if (xmltvDemo) {
+                applicationIdSuffix '.xmltvdemo'
+                versionNameSuffix '-xmltv-demo'
+                manifestPlaceholders = [mainActivityEnabled: 'false', xmltvDemoEnabled: 'true']
+            }
+        }
+        release { signingConfig signingConfigs.release }
+    }
     // Private inputs are opt-in, never implicitly loaded by a release build.
     sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('catalogAssets')] } }
     buildFeatures { buildConfig true }
