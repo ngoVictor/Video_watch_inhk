@@ -14,3 +14,10 @@ Media3 运行依赖统一固定为 1.7.1，与上述扩展的 POM 相符。
 发行附件的 source-dependencies 目录包含上述固定提交的完整源码树，
 项目源码和构建脚本随源码附件提供；签名私钥、私人更新凭据不属于源码附件。
 组件无任何适销性或特定用途保证；其他依赖保持各自许可证。
+
+可选设备内央视频模块：本项目 JNI 适配器源码见 native/yangshipin。
+运行模块和资源来自 YSP-Yang 固定提交：
+https://github.com/judy-gotv/YSP-Yang/tree/ccab70cf0279f8eaf61c38828752f07405a1ee70
+逐文件散列见 publishing/yangshipin-runtime-sources.json。
+该上游快照未附 LICENSE，不因本项目 MIT 许可获得再授权；
+当前带模块安装包仅供本地验证，公开分发授权尚未确认。

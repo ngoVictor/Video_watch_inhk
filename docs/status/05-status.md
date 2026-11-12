@@ -1,5 +1,7 @@
 # 当前基线
 
+2026-11-12 [主App混合来源与按频道偏爱](../reviews/2026-11-12-mixed-sources-and-preferences.md)已完成本地开发：v2目录、设备内央视频、XMLTV主节目单、临时选源/持久偏爱及原自动换源。core40、Android Debug/Release JVM各117、工具Python18；Debug Lint0错误/17警告、Release0/9，Debug/测试/原签名Release通过。MuMu主App11项选源与3项跨进程偏爱断言通过，真实1080p/AAC与8秒推进成功；候选目录整包启动通过。arm64仅编译、UBOX9实际ABI/家庭长时未测，32位央视频模块未提供。线上仍0.5.0/20、正式目录未切换；自动审批要求先批准具体来源生产发布，候选包已就绪。上游模块公开分发授权尚待确认，当前仅本地验证。
+
 2026-11-12 [Android内置取流与混合来源原型](../reviews/2026-11-12-ondevice-mixed-demo.md)完成，分支codex/ondevice-mixed-demo，开工3cbc591、规范检查点95a0ca2。新v2实验目录支持同频道http/yangshipin独立自动择源；按稳定来源配置匹配偏好，45秒可取消准备，JNI只监听Android本机且随会话释放。MuMu无ADB reverse/电脑媒体服务，两轮CCTV-1真实1080p/AAC及8秒推进成功，最终24项设备断言通过；反向换线使用独立离线样本故障注入。core35/Android114、Lint0错误/16警告，实验/测试APK及普通Debug构建通过。arm64仅编译，32位未提供；正式目录和线上App未改，未操作家庭盒子。用户试用不再需要保持电脑转流窗口。
 
 2026-11-12 [全量外部目录Debug实验](../reviews/2026-11-12-xmltv-full-demo.md)完成，基于5e53015在codex/ysp-full-demo。实验上限100台，支持部分节目单映射并为无映射频道清空旧节目，直播独立可用；普通目录/播放引擎/回看/Release入口未变。core32、Android JVM111、Lint0错误/16警告，Debug及测试APK通过。Android35模拟器62条外部目录逐项观测，58个有源条目全部音画及后续8秒推进成功、4个空源禁播；7项契约断言通过。APK内置频道0，未加入私人配置或发布线上App，未操作家庭设备或宣称长时稳定。

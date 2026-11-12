@@ -8,7 +8,7 @@ import org.json.*;
 import java.util.*;
 import static hk.jiakan.tv.data.JsonFields.integer;
 
-/** Experimental optional metadata; the normal catalogue consumer remains unchanged. */
+/** Optional catalogue metadata shared by the main app and file-driven guide checks. */
 public final class XmltvConfiguration {
     public static final int MAX_CHANNELS=100;
     public final String url;
@@ -19,12 +19,11 @@ public final class XmltvConfiguration {
         this.mappings=Collections.unmodifiableMap(mappings);
     }
     public static XmltvConfiguration parse(String json) throws JSONException {
-        return parse(json,false);
-    }
-    public static XmltvConfiguration parse(String json,boolean mixed) throws JSONException {
-        Catalog catalog=mixed?new CatalogParser().parseMixedDemo(json):new CatalogParser().parse(json);
+        Catalog catalog=new CatalogParser().parse(json);
         if(catalog.channels.size()>MAX_CHANNELS) throw new JSONException("Demo 最多100个频道");
-        JSONObject epg=new JSONObject(json).getJSONObject("epg");
+        return metadata(new JSONObject(json).getJSONObject("epg"),catalog.channels);
+    }
+    public static XmltvConfiguration metadata(JSONObject epg,List<Channel> channels) throws JSONException {
         integer(epg,"schemaVersion",1,1);
         if(!"xmltv".equals(epg.getString("format"))) throw new JSONException("仅支持 XMLTV");
         String url=epg.getString("url");
@@ -32,11 +31,11 @@ public final class XmltvConfiguration {
         try {SafeHttp.validate(url,true);} catch(IllegalArgumentException e){throw new JSONException("节目单需要 HTTPS 地址");}
         JSONObject input=epg.getJSONObject("mappings");
         if(input.length()==0) throw new JSONException("至少需要一个节目单映射");
-        Set<String> channelIds=new HashSet<>();for(Channel c:catalog.channels)channelIds.add(c.id);
+        Set<String> channelIds=new HashSet<>();for(Channel c:channels)channelIds.add(c.id);
         for(Iterator<String> keys=input.keys();keys.hasNext();)if(!channelIds.contains(keys.next()))
             throw new JSONException("节目单映射包含未知频道");
         Map<String,String> mappings=new LinkedHashMap<>();Set<String> upstream=new HashSet<>();
-        for(Channel c:catalog.channels) {
+        for(Channel c:channels) {
             if(!input.has(c.id))continue;
             Object value=input.get(c.id);
             if(!(value instanceof String)) throw new JSONException("映射 ID 须为文字");
@@ -45,6 +44,6 @@ public final class XmltvConfiguration {
                 throw new JSONException("映射为空、重复或格式无效");
             mappings.put(c.id,id);
         }
-        return new XmltvConfiguration(url,catalog.channels,mappings);
+        return new XmltvConfiguration(url,channels,mappings);
     }
 }

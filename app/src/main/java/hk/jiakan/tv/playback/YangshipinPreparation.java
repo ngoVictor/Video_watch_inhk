@@ -1,4 +1,4 @@
-package hk.jiakan.tv.demo;
+package hk.jiakan.tv.playback;
 
 import android.os.Handler;
 import android.os.Looper;
@@ -10,13 +10,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 import org.json.JSONObject;
 
-/** Debug-only Android-process bridge. No host service, embedded channel list, or credentials. */
-public final class OnDeviceSourcePreparation implements SourcePreparation {
+/** App-process bridge. No host service, embedded channel list, or credentials. */
+public final class YangshipinPreparation implements SourcePreparation {
     private static final ExecutorService WORKERS=Executors.newFixedThreadPool(2);
     private static final boolean AVAILABLE;
     static { boolean loaded;try{System.loadLibrary("jiakan_ysp_demo");loaded=true;}catch(LinkageError error){loaded=false;}AVAILABLE=loaded; }
     private static native String nativeOpen(String json);
     private static native void nativeClose(int port);
+    public static boolean available(){return AVAILABLE;}
     private final Handler main=new Handler(Looper.getMainLooper());
     private Operation current;
     private Future<?> pending;

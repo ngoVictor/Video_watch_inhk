@@ -18,9 +18,9 @@ public final class CatalogRepositoryChecks {
         File dir=new File(context.getCacheDir(),"catalog-contract-"+System.nanoTime());check(dir.mkdirs(),"test directory unavailable");
         Context scoped=new ContextWrapper(context){@Override public Context getApplicationContext(){return this;}@Override public File getFilesDir(){return dir;}};
         try {
-            JSONObject source=new JSONObject().put("id","s1").put("url","https://example.org/live.m3u8").put("priority",80);
+            JSONObject source=new JSONObject().put("id","s1").put("type","http").put("url","https://example.org/live.m3u8").put("priority",80);
             JSONObject channel=new JSONObject().put("id","one").put("name","fixture").put("group","央视").put("sources",new JSONArray().put(source));
-            JSONObject valid=new JSONObject().put("schemaVersion",1).put("revision",bundled+1).put("channels",new JSONArray().put(channel));
+            JSONObject valid=new JSONObject().put("schemaVersion",2).put("revision",bundled+1).put("channels",new JSONArray().put(channel));
             String old=valid.toString();File target=new File(dir,"channels.json");write(target,old);
             JSONObject second=new JSONObject(channel.toString()).put("id","two").put("sources",new JSONArray().put(new JSONObject(source.toString()).put("id","s2")));
             String invalid=new JSONObject(valid.toString()).put("revision",bundled+2).put("channels",new JSONArray().put(channel).put(second)).toString();

@@ -10,8 +10,8 @@ public class CatalogParserTest {
         assertTrue(new CatalogParser().parseBundled(json).channels.isEmpty());
     }
     private String channel(String id,String sources) { return "{\"id\":\""+id+"\",\"name\":\"央视\",\"group\":\"央视\",\"sources\":"+sources+"}"; }
-    private String document(String channels) { return "{\"schemaVersion\":1,\"revision\":2,\"channels\":["+channels+"]}"; }
-    private String source(String id,String url) { return "{\"id\":\""+id+"\",\"url\":\""+url+"\",\"priority\":80}"; }
+    private String document(String channels) { return "{\"schemaVersion\":2,\"revision\":2,\"channels\":["+channels+"]}"; }
+    private String source(String id,String url) { return "{\"id\":\""+id+"\",\"type\":\"http\",\"url\":\""+url+"\",\"priority\":80}"; }
     @Test public void acceptsUnavailableCandidateAndHttpMedia() throws Exception {
         Catalog c=new CatalogParser().parse(document(channel("cctv5","[]")+","+channel("other","["+source("s","http://media.example/live.m3u8")+"]")));
         assertEquals(2,c.channels.size()); assertTrue(c.channels.get(0).sources.isEmpty());
@@ -33,5 +33,5 @@ public class CatalogParserTest {
     @Test(expected=JSONException.class) public void rejectsFileUrl() throws Exception { new CatalogParser().parse(document(channel("tv","["+source("a","file:///etc/passwd")+"]"))); }
     @Test(expected=JSONException.class) public void rejectsFractionalVersion() throws Exception { new CatalogParser().parse(document(channel("tv","[]")).replace("\"revision\":2","\"revision\":2.5")); }
     @Test(expected=JSONException.class) public void rejectsEmptyCatalog() throws Exception { new CatalogParser().parse(document("")); }
-    @Test(expected=JSONException.class) public void rejectsUnknownSchema() throws Exception { new CatalogParser().parse(document(channel("tv","[]")).replace("\"schemaVersion\":1","\"schemaVersion\":2")); }
+    @Test(expected=JSONException.class) public void rejectsUnknownSchema() throws Exception { new CatalogParser().parse(document(channel("tv","[]")).replace("\"schemaVersion\":2","\"schemaVersion\":1")); }
 }

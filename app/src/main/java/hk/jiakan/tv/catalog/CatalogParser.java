@@ -14,13 +14,12 @@ import java.util.Set;
 
 public final class CatalogParser {
     public static final int MAX_BYTES = 2 * 1024 * 1024;
-    public Catalog parse(String json) throws JSONException { return parse(json,false,false); }
-    public Catalog parseBundled(String json) throws JSONException { return parse(json,true,false); }
-    public Catalog parseMixedDemo(String json) throws JSONException { return parse(json,false,true); }
-    private Catalog parse(String json,boolean bundled,boolean mixed) throws JSONException {
+    public Catalog parse(String json) throws JSONException { return parse(json,false); }
+    public Catalog parseBundled(String json) throws JSONException { return parse(json,true); }
+    private Catalog parse(String json,boolean bundled) throws JSONException {
         if (json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_BYTES) throw new JSONException("目录过大");
         JSONObject root = new JSONObject(json);
-        integer(root,"schemaVersion",mixed?2:1,mixed?2:1);
+        integer(root,"schemaVersion",2,2);
         long revision = integer(root,"revision",1,Long.MAX_VALUE);
         JSONArray input = root.getJSONArray("channels");
         if ((!bundled && input.length() == 0) || input.length() > 2000) throw new JSONException("频道数须为 1..2000");
@@ -40,7 +39,7 @@ public final class CatalogParser {
                 JSONObject line = lines.getJSONObject(j);
                 String sid = identifier(line,"id");
                 if (!sourceIds.add(sid)) throw new JSONException("线路重复");
-                String type=mixed?text(line,"type",32):"http";
+                String type=text(line,"type",32);
                 int priority=(int)integer(line,"priority",0,100);
                 if("yangshipin".equals(type)) {
                     for(java.util.Iterator<String> keys=line.keys();keys.hasNext();) {
@@ -63,7 +62,7 @@ public final class CatalogParser {
             }
             channels.add(new Channel(id,name,group,region,sources));
         }
-        return new Catalog(revision,channels);
+        return new Catalog(revision,channels,root.has("epg")?hk.jiakan.tv.guide.XmltvConfiguration.metadata(root.getJSONObject("epg"),channels):null);
     }
     private String identifier(JSONObject o,String key) throws JSONException {
         String id=text(o,key,100);

@@ -46,6 +46,7 @@ public final class PlaybackController {
     private final FailoverPolicy policy=new FailoverPolicy();
     private final PlaybackProgress progress=new PlaybackProgress();
     private final StableSourceStore stableSources;
+    private final UserSourcePreferences userSources;
     private final SourcePreparation preparation;
     private boolean preparing;
     private long prepareAt;
@@ -80,20 +81,28 @@ public final class PlaybackController {
         }
     };
     public PlaybackController(Context context,PlayerView view,Listener listener,EventLog log) {
-        this(context,view,listener,log,SourcePreparation.direct());
+        this(context,view,listener,log,new YangshipinPreparation());
     }
     public PlaybackController(Context context,PlayerView view,Listener listener,EventLog log,SourcePreparation preparation) {
         this.context=context.getApplicationContext(); this.view=view; this.listener=listener; this.log=log;
         this.preparation=preparation;
         stableSources=new StableSourceStore(this.context);
+        userSources=new UserSourcePreferences(this.context);
     }
     public void tune(Channel channel) {
+        tune(channel,null);
+    }
+    public void tune(Channel channel,Channel.Source manual) {
+        if(manual!=null && !channel.sources.contains(manual))throw new IllegalArgumentException("线路不在当前频道中");
         this.channel=channel; active=true; releasePlayer();
         stableSources.restore(channel,policy,SystemClock.elapsedRealtime(),System.currentTimeMillis());
-        handler.removeCallbacks(tick); execute(policy.tune(channel,SystemClock.elapsedRealtime(),online())); handler.post(tick);
+        handler.removeCallbacks(tick); execute(policy.tune(channel,SystemClock.elapsedRealtime(),online(),userSources.get(channel),manual)); handler.post(tick);
     }
     public void suspend() { active=false; handler.removeCallbacks(tick); releasePlayer(); }
     public Channel channel() { return channel; }
+    public Channel.Source currentSource(){return policy.current();}
+    public Channel.Source favoriteSource(Channel channel){return userSources.get(channel);}
+    public void favoriteSource(Channel channel,Channel.Source source){userSources.set(channel,source);}
     public void setMode(PlaybackMode mode) { this.mode=mode; policy.setMode(mode); quality(policy.isLowered()); }
     public boolean online() {
         ConnectivityManager manager=(ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);

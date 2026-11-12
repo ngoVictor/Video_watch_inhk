@@ -109,7 +109,7 @@ public final class XmltvDemoActivity extends Activity {
         playback=new PlaybackController(this,view,new PlaybackController.Listener(){
             @Override public void status(String value){liveStatus.setText(value);}
             @Override public void connected(){liveStatus.setText("直播已连接 · 返回可继续查看节目单");}
-        },liveLog,BuildConfig.ON_DEVICE_DEMO?new OnDeviceSourcePreparation():hk.jiakan.tv.playback.SourcePreparation.direct());
+        },liveLog);
         livePanel.setVisibility(View.GONE);root.addView(livePanel,new FrameLayout.LayoutParams(-1,-1));setContentView(root);
     }
     private void play(Channel selected){
@@ -130,7 +130,7 @@ public final class XmltvDemoActivity extends Activity {
     private void cancel(){generation++;if(request!=null)request.cancel();if(pending!=null)pending.cancel(true);}
     /** Also used by instrumented file-contract checks. Invalid input leaves the previous session intact. */
     public void importConfiguration(String json)throws Exception {
-        XmltvConfiguration next=XmltvConfiguration.parse(json,BuildConfig.ON_DEVICE_DEMO);cancel();if(showingLive)closeLive();configuration=next;guide=new XmltvProgramGuide(next);
+        XmltvConfiguration next=XmltvConfiguration.parse(json);cancel();if(showingLive)closeLive();configuration=next;guide=new XmltvProgramGuide(next);
         List<String> names=new ArrayList<>();for(Channel c:next.channels)names.add(c.name);
         channels.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));enable(true);
         source.setText("来源："+next.url+" · "+next.channels.size()+" 个频道 · "+next.mappings.size()+" 个节目单映射");
@@ -149,7 +149,7 @@ public final class XmltvDemoActivity extends Activity {
                 byte[] bytes=XmltvParser.read(in,code==CONFIG ? CatalogParser.MAX_BYTES : XmltvParser.MAX_DOWNLOAD,operation);
                 if(code==CONFIG) {
                     String json=new String(bytes,StandardCharsets.UTF_8);
-                    XmltvConfiguration.parse(json,BuildConfig.ON_DEVICE_DEMO);operation.check();
+                    XmltvConfiguration.parse(json);operation.check();
                     main.post(()->{if(token==generation)try{importConfiguration(json);}catch(Exception e){status.setText(e.getMessage());}});
                 } else {
                     if(selected==null)throw new IOException("请先导入目录");

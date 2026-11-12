@@ -1,0 +1,29 @@
+{
+  "upstream": "https://github.com/judy-gotv/YSP-Yang",
+  "commit": "ccab70cf0279f8eaf61c38828752f07405a1ee70",
+  "rust": "1.98.0",
+  "ndk": "27.2.12479018",
+  "scope": "Unmodified upstream runtime modules and assets; fetched explicitly, not private channels or sessions",
+  "files": {
+    "rust-src/assets/cmg.wasm": "87c07fafe19e59ceb39a216913a00da5d10b14aa20177beb9d60562efff0cd34",
+    "rust-src/assets/cmg.worker.js": "b1fec3882d91810fe384d7bc79a72b50bfb21321e06ce01abc6e8c3f0b26eacf",
+    "rust-src/assets/CMGPlayer.json": "0ac85e0e522b28a6cec1274c85b32b08b1f89593ff86d4d4391071a351ec34c0",
+    "rust-src/assets/hls.cmg.js": "5436a66ab6d6adf57bc16f36fabef6304965e8e6fbf5463bd4820621cdac6e0a",
+    "rust-src/assets/keygen_bg.wasm": "d977605f3e99879658a332376c55b1dd9e4c89fdc8108623d6252f72a9efed5a",
+    "rust-src/assets/ticket.wasm": "87c07fafe19e59ceb39a216913a00da5d10b14aa20177beb9d60562efff0cd34",
+    "rust-src/src/assets.rs": "8da5a970b132efcea69ed93f9a61ea816980a9063489d20d59397ccc3500f3e4",
+    "rust-src/src/cmg.rs": "216614e8ea853e4e96ec1b2d0ae895737a55ccf70f4b9cb8f3d8ae16330e9d10",
+    "rust-src/src/config.rs": "86fb646b3e0b4a0308d3cecc94fb304493b6fe9d448c7af20664b5f5c1aec877",
+    "rust-src/src/constants.rs": "97a38ba326f23c66834101cc8b72a8f9730e4200a4a31c67b8886ebe8e48258a",
+    "rust-src/src/flow.rs": "f6d3525c4c7cfb7f36adfbeeb748eadd15ed5d97474b94117be41b69239ed0e4",
+    "rust-src/src/live.rs": "0d596831a1a76aae459a11f553ac7778d548ac9f80b21ee909760a8dada21ef2",
+    "rust-src/src/media.rs": "05de06e980694efcb788a7a4527c9d2ea5b58c3ea6f529b6148f6c5c897ffe26",
+    "rust-src/src/playlist.rs": "190ff62052fdb89f12d5bd5a72ef674c54bedf96e764a4602910cc9dd54e6bbe",
+    "rust-src/src/prefix.rs": "002f344ae9a7f6a0bebd3d24bbf1f37e8a6ff86a3ecde9398fd9d9e7f9699a9d",
+    "rust-src/src/sdk.rs": "aebc6d0b4ae53f73b15792ae1db4ce459cf6866556ef77908d987243c52cbe52",
+    "rust-src/src/sign.rs": "8e5b8d0652707239c9f0ea00fad342dd3db789f5ec577923a06d6db22836c4e0",
+    "rust-src/src/ticket.rs": "28a5eb5ad1dfe291264f9e52485ce12b033084aee451bc5e96f4f8417e06e564",
+    "rust-src/src/ts_decrypt.rs": "cee3246f50cfd43abe5f81c1809620fed26e9b39e47fa9f6ea2eecd7536d5b72",
+    "rust-src/src/ts_remux.rs": "28b358cd9c021db194c17592985ed62de16bcc27e95ae3b2d2032f47ca697dfb"
+  }
+}

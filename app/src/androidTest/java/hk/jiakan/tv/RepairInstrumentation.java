@@ -39,6 +39,10 @@ public final class RepairInstrumentation extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
+            if("source-selection".equals(suite) || "source-preference-restart".equals(suite)){
+                checks=SourceSelectionChecks.run(this,"source-preference-restart".equals(suite));
+                result.putString("stream","\nPASS: "+checks+" source-selection assertions; suite="+suite+" completed.\n");finish(Activity.RESULT_OK,result);return;
+            }
             if("mixed-ondevice".equals(suite)) {
                 checks=OnDeviceMixedChecks.run(this);
                 result.putString("stream","\nPASS: "+checks+" on-device mixed-source assertions; suite=mixed-ondevice completed.\n");

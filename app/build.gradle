@@ -2,6 +2,8 @@ plugins { id 'com.android.application' }
 def xmltvDemo = providers.gradleProperty('xmltvDemo').map { it == 'true' }.getOrElse(false)
 def onDeviceDemo = providers.gradleProperty('onDeviceDemo').map { it == 'true' }.getOrElse(false)
 def onDeviceNativeDir = providers.gradleProperty('onDeviceNativeDir')
+def providerNativeDir = providers.gradleProperty('providerNativeDir')
+def localIntegration = providers.gradleProperty('localIntegration').map { it == 'true' }.getOrElse(false)
 android {
     namespace 'hk.jiakan.tv'
     compileSdk 35
@@ -10,9 +12,9 @@ android {
         minSdk 23
         targetSdk 35
         testInstrumentationRunner 'hk.jiakan.tv.RepairInstrumentation'
-        versionCode = Integer.parseInt((project.findProperty('appVersionCode') ?: '20').toString())
-        versionName = (project.findProperty('appVersionName') ?: '0.5.0-alpha').toString()
-        manifestPlaceholders = [mainActivityEnabled: 'true', xmltvDemoEnabled: 'false']
+        versionCode = Integer.parseInt((project.findProperty('appVersionCode') ?: '21').toString())
+        versionName = (project.findProperty('appVersionName') ?: '0.6.0-alpha').toString()
+        manifestPlaceholders = [mainActivityEnabled: 'true', xmltvDemoEnabled: 'false', appLabel: '@string/app_name']
         buildConfigField 'boolean', 'ON_DEVICE_DEMO', 'false'
     }
     signingConfigs {
@@ -30,7 +32,13 @@ android {
             if (xmltvDemo || onDeviceDemo) {
                 applicationIdSuffix onDeviceDemo?'.mixedemo':'.xmltvdemo'
                 versionNameSuffix '-xmltv-demo'
-                manifestPlaceholders = [mainActivityEnabled: 'false', xmltvDemoEnabled: 'true']
+                manifestPlaceholders = [mainActivityEnabled: 'false', xmltvDemoEnabled: 'true', appLabel: 'XMLTV 节目单 Demo']
+            }
+            if(localIntegration){
+                if(xmltvDemo || onDeviceDemo)throw new GradleException('localIntegration uses the main app, not demo launchers')
+                applicationIdSuffix '.localtest'
+                versionNameSuffix '-local'
+                manifestPlaceholders = [mainActivityEnabled:'true',xmltvDemoEnabled:'false',appLabel:'家看电视（本地验证）']
             }
             buildConfigField 'boolean', 'ON_DEVICE_DEMO', onDeviceDemo.toString()
             if(onDeviceDemo && !onDeviceNativeDir.isPresent()) throw new GradleException('onDeviceDemo requires explicit onDeviceNativeDir')
@@ -40,6 +48,7 @@ android {
     // Private inputs are opt-in, never implicitly loaded by a release build.
     sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('catalogAssets')] } }
     if(onDeviceDemo) sourceSets.debug.jniLibs.srcDir(rootProject.file(onDeviceNativeDir.get()))
+    if(providerNativeDir.isPresent()) sourceSets.main.jniLibs.srcDir(rootProject.file(providerNativeDir.get()))
     buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11

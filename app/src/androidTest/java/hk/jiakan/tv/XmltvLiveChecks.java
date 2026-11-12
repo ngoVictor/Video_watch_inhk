@@ -54,11 +54,11 @@ final class XmltvLiveChecks {
         byte[] snapshot=read("snapshot.xml");JSONObject fixture=new JSONObject(original);JSONArray channels=fixture.getJSONArray("channels");
         String base="http://10.0.2.2:18765";
         channels.getJSONObject(0).put("sources",new JSONArray()
-            .put(new JSONObject().put("id","fixture-bad").put("url",base+"/missing.m3u8").put("priority",100).put("mimeType","application/x-mpegURL"))
-            .put(new JSONObject().put("id","fixture-live").put("url",base+"/live.m3u8").put("priority",80).put("mimeType","application/x-mpegURL")));
+            .put(new JSONObject().put("id","fixture-bad").put("type","http").put("url",base+"/missing.m3u8").put("priority",100).put("mimeType","application/x-mpegURL"))
+            .put(new JSONObject().put("id","fixture-live").put("type","http").put("url",base+"/live.m3u8").put("priority",80).put("mimeType","application/x-mpegURL")));
         channels.getJSONObject(1).put("sources",new JSONArray());
         channels.getJSONObject(2).put("sources",new JSONArray().put(new JSONObject().put("id","fixture-third")
-            .put("url",base+"/live.m3u8?channel=third").put("priority",80).put("mimeType","application/x-mpegURL")));
+            .put("type","http").put("url",base+"/live.m3u8?channel=third").put("priority",80).put("mimeType","application/x-mpegURL")));
         activity=(XmltvDemoActivity)runner.startActivitySync(new Intent(runner.getTargetContext(),XmltvDemoActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         configure(fixture.toString());
         ((XmltvProgramGuide)field(activity,"guide")).importSnapshot(snapshot,new SafeHttp.Request());

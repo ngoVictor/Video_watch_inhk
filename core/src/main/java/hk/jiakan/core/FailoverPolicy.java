@@ -33,14 +33,19 @@ public final class FailoverPolicy {
     private final ArrayDeque<Long> buffers = new ArrayDeque<>();
     private List<Channel.Source> sources = Collections.emptyList();
     private Channel.Source current;
+    private Channel.Source userPreferred, requested;
     private String channelId="";
     private PlaybackMode mode=PlaybackMode.QUALITY;
     private boolean waiting, offline, started, wasBuffering, lowered;
     private long attemptAt, bufferAt, progressAt, position = -1, stableAt, qualityGrace;
 
     public Action tune(Channel channel, long now, boolean online) {
+        return tune(channel,now,online,null,null);
+    }
+    public Action tune(Channel channel,long now,boolean online,Channel.Source favorite,Channel.Source manual) {
         channelId=channel.id;
         sources = channel.sources; current = null; lowered = false; waiting = false;
+        userPreferred=member(favorite);requested=member(manual);
         Preferred remembered=preferred.get(channelId);
         if(remembered!=null && (now<remembered.confirmedAt || now-remembered.confirmedAt>86_400_000L
                 || sources.stream().noneMatch(s -> same(s,remembered.source)))) preferred.remove(channelId);
@@ -52,6 +57,10 @@ public final class FailoverPolicy {
     public boolean isLowered() { return lowered; }
     public void setMode(PlaybackMode mode) { this.mode=java.util.Objects.requireNonNull(mode); }
     public Channel.Source current() { return current; }
+    private Channel.Source member(Channel.Source source) {
+        if(source!=null)for(Channel.Source item:sources)if(same(item,source))return item;
+        return null;
+    }
     public Channel.Source preferred() {
         Preferred value=preferred.get(channelId); return value==null ? null : value.source;
     }
@@ -128,6 +137,7 @@ public final class FailoverPolicy {
         return new Action(next.kind, next.source, reason + "；" + next.reason, next.retryAt);
     }
     private Action choose(long now) {
+        if(requested!=null) { Channel.Source selected=requested;requested=null;return activate(selected,now); }
         Channel.Source best = null; int bestScore = Integer.MIN_VALUE; long earliest = Long.MAX_VALUE;
         Preferred remembered=preferred.get(channelId);
         for (Channel.Source source : sources) {
@@ -135,7 +145,10 @@ public final class FailoverPolicy {
             long cooldown = h == null ? 0 : h.cooldown;
             earliest = Math.min(earliest, cooldown);
             if (cooldown > now) continue;
-            if(remembered!=null && same(remembered.source,source)) { best=source; break; }
+            if(userPreferred!=null && same(userPreferred,source))return activate(source,now);
+            if(remembered!=null && same(remembered.source,source)) {
+                best=source;bestScore=Integer.MAX_VALUE;continue;
+            }
             int score = source.priority - (h == null ? 0 : h.failures * 25);
             if (current != null && !source.id.equals(current.id) && !source.upstream.isEmpty()
                     && !source.upstream.equals(current.upstream)) score += 10;

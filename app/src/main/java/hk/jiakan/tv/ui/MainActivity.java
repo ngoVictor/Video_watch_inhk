@@ -90,7 +90,7 @@ public final class MainActivity extends Activity implements PlaybackController.L
         io.execute(() -> {
             try {
                 Catalog initial=repository.load();
-                main.post(() -> { if(isDestroyed()) return; catalog=initial; populate();
+                main.post(() -> { if(isDestroyed()) return; catalog=initial; configureGuide();populate();
                     session.catalog(catalog.channels,prefs.getString("lastChannel",""));
                     Channel selected=null; for(Channel c:catalog.channels) if(c.id.equals(session.selectedId())) selected=c;
                     navigation.restore(selected,prefs.getString("playingGroup","")); filter();
@@ -244,7 +244,33 @@ public final class MainActivity extends Activity implements PlaybackController.L
     }
     private void actions(Channel channel) {
         if(channel==null) { Toast.makeText(this,"先选择一个频道",Toast.LENGTH_SHORT).show(); return; }
-        ChannelActionsDialog.show(this,channel,favorites,this::filter,()->showGuide(channel),()->tune(channel));
+        ChannelActionsDialog.show(this,channel,favorites,this::filter,()->showGuide(channel),()->tune(channel),()->chooseSource(channel));
+    }
+    private void chooseSource(Channel selected){
+        Channel resolved=null;if(catalog!=null)for(Channel item:catalog.channels)if(item.id.equals(selected.id))resolved=item;
+        if(resolved==null){status("频道已不在目录中");return;}
+        final Channel channel=resolved;
+        SourceSelectionDialog.show(this,channel,playback.channel()!=null && channel.id.equals(playback.channel().id)?playback.currentSource():null,
+                playback.favoriteSource(channel),new SourceSelectionDialog.Listener(){
+            private Channel latest(){if(catalog!=null)for(Channel item:catalog.channels)if(item.id.equals(channel.id))return item;return null;}
+            private Channel.Source match(Channel latest,Channel.Source source){
+                if(latest!=null)for(Channel.Source item:latest.sources)if(item.id.equals(source.id) && item.configurationIdentity().equals(source.configurationIdentity()))return item;
+                return null;
+            }
+            @Override public void favorite(Channel.Source source){Channel fresh=latest();Channel.Source line=match(fresh,source);if(line!=null)playback.favoriteSource(fresh,line);}
+            @Override public void play(Channel.Source source){
+                if(!foreground || maintenance || downloads.busy())return;
+                Channel fresh=latest();Channel.Source line=match(fresh,source);
+                if(line==null){Toast.makeText(MainActivity.this,"直播源已更新，请重新选择",Toast.LENGTH_SHORT).show();return;}
+                navigation.confirm(fresh,favorites.orderedChannelIds());session.select(fresh.id);
+                prefs.edit().putString("lastChannel",fresh.id).putString("playingGroup",navigation.playingGroup()).apply();
+                replay.clear();panel.setVisibility(View.GONE);playback.tune(fresh,line);info(fresh.name);
+            }
+            @Override public void automatic(){Channel fresh=latest();if(fresh!=null){playback.favoriteSource(fresh,null);tune(fresh);}}
+        });
+    }
+    private void configureGuide(){
+        guide=catalog!=null && catalog.xmltv!=null?new ProgrammeGuide(new hk.jiakan.tv.guide.XmltvProgramGuide(catalog.xmltv),new ProgrammeGuide(this)):new ProgrammeGuide(this);
     }
     private void showGuide(Channel channel) {
         if(programmeDialog!=null) programmeDialog.dismiss();
@@ -385,7 +411,7 @@ public final class MainActivity extends Activity implements PlaybackController.L
             final Catalog next=fresh; final UpdateManifest available=candidate; final boolean success=checkedApk;
             main.post(() -> { if(isDestroyed()) return; networkBusy=false;
                 if(next!=null) {
-                    catalog=next; session.catalog(next.channels,prefs.getString("lastChannel",""));
+                    if(catalog!=next){catalog=next;configureGuide();}session.catalog(next.channels,prefs.getString("lastChannel",""));
                     for(Channel channelRecord:next.channels) if(channelRecord.id.equals(session.selectedId())) navigation.reconcile(channelRecord);
                     prefs.edit().putString("playingGroup",navigation.playingGroup()).apply();populate();restorePlayback();
                 }
@@ -425,6 +451,8 @@ public final class MainActivity extends Activity implements PlaybackController.L
     }
     private void updateMaintenanceStatus() {
         if(maintenanceStatus!=null) maintenanceStatus.setText("家看电视 "+BuildConfig.VERSION_NAME+"\n"+Build.MANUFACTURER+" "+Build.MODEL+" · Android "+Build.VERSION.RELEASE
+                +"\n系统 ABI："+String.join(", ",Build.SUPPORTED_ABIS)
+                +"\n央视频模块："+(hk.jiakan.tv.playback.YangshipinPreparation.available()?"可用":"当前设备或安装包不支持")
                 +"\n目录版本："+(catalog==null ? "未加载" : catalog.revision)+"\n"+updateStatus);
     }
     @Override protected void onStart() {

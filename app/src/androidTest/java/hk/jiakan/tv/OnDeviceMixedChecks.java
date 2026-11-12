@@ -8,7 +8,7 @@ import android.widget.Button;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.DecoderCounters;
 import hk.jiakan.tv.demo.XmltvDemoActivity;
-import hk.jiakan.tv.demo.OnDeviceSourcePreparation;
+import hk.jiakan.tv.playback.YangshipinPreparation;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -26,7 +26,7 @@ final class OnDeviceMixedChecks {
     private void check(boolean value,String why){checks++;if(!value)throw new AssertionError(why);}
     private void configure(String json){ui(()->activity.importConfiguration(json));runner.waitForIdleSync();}
     private void play(){ui(()->((Button)field(activity,"watchLive")).performClick());}
-    private OnDeviceSourcePreparation preparation()throws Exception{return (OnDeviceSourcePreparation)field(field(activity,"playback"),"preparation");}
+    private YangshipinPreparation preparation()throws Exception{return (YangshipinPreparation)field(field(activity,"playback"),"preparation");}
     private long[] counters(){AtomicReference<long[]> out=new AtomicReference<>(new long[]{0,0,0});ui(()->{
         ExoPlayer player=(ExoPlayer)field(field(activity,"playback"),"player");
         if(player!=null){DecoderCounters v=player.getVideoDecoderCounters(),a=player.getAudioDecoderCounters();if(v!=null)v.ensureUpdated();if(a!=null)a.ensureUpdated();
@@ -81,7 +81,7 @@ final class OnDeviceMixedChecks {
                 int activePort=0;long end=SystemClock.uptimeMillis()+5000;
                 while(activePort==0 && SystemClock.uptimeMillis()<end){final int[] value={0};ui(()->value[0]=preparation().activePort());activePort=value[0];SystemClock.sleep(10);}
                 check(activePort>0,"provider preparation did not open a session");
-                java.lang.reflect.Method stop=OnDeviceSourcePreparation.class.getDeclaredMethod("nativeClose",int.class);stop.setAccessible(true);stop.invoke(null,activePort);
+                java.lang.reflect.Method stop=YangshipinPreparation.class.getDeclaredMethod("nativeClose",int.class);stop.setAccessible(true);stop.invoke(null,activePort);
                 check(awaitOutput(55_000),"provider failure did not fall back to direct media");
                 check(activity.liveEvents().contains("source_prepared type=http source=offline-backup-fixture"),"backup was not selected");
                 ui(activity::closeLive);released();

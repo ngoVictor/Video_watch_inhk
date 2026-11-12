@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 
 public class XmltvGuideTest {
     private static final long DAY=1793635200000L; // 2026-11-03 00:00 +0800
-    private static final String JSON="{\"schemaVersion\":1,\"revision\":1,\"channels\":[{\"id\":\"demo.one\",\"name\":\"示例\",\"group\":\"央视\",\"sources\":[]}],\"epg\":{\"schemaVersion\":1,\"format\":\"xmltv\",\"url\":\"https://example.org/epg.gz\",\"mappings\":{\"demo.one\":\"one\"}}}";
+    private static final String JSON="{\"schemaVersion\":2,\"revision\":1,\"channels\":[{\"id\":\"demo.one\",\"name\":\"示例\",\"group\":\"央视\",\"sources\":[]}],\"epg\":{\"schemaVersion\":1,\"format\":\"xmltv\",\"url\":\"https://example.org/epg.gz\",\"mappings\":{\"demo.one\":\"one\"}}}";
     private static final String PROGRAMME="<programme channel='one' start='20261102233000 +0800' stop='20261103003000 +0800'><title>Cross &amp; midnight</title></programme>";
     private static final String XML="<tv><channel id='one'><display-name>Example</display-name></channel>"+PROGRAMME+"</tv>";
     private byte[] bytes(String value){return value.getBytes(StandardCharsets.UTF_8);}

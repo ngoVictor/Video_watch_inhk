@@ -14,14 +14,20 @@ public final class ProgrammeGuide implements GuideService {
     private GuideService provider(String id) { for(GuideService p:providers) if(p.supports(id)) return p;return null; }
     @Override public boolean supports(String id) { return provider(id)!=null; }
     @Override public Result load(String id,long from,long until,SafeHttp.Request request,boolean refresh) throws Exception {
-        request.check();GuideService p=provider(id);
-        return p==null ? new Result(Collections.emptyList(),false,"") : p.load(id,from,until,request,refresh);
+        request.check();Exception failure=null;Result empty=null;
+        for(GuideService p:providers)if(p.supports(id)){
+            try{Result result=p.load(id,from,until,request,refresh);if(!result.programmes.isEmpty())return result;empty=result;}
+            catch(Exception error){request.check();failure=error;}
+        }
+        if(empty!=null)return empty;if(failure!=null)throw failure;
+        return new Result(Collections.emptyList(),false,"");
     }
     @Override public List<Channel.Source> resolve(Programme programme,SafeHttp.Request request) throws Exception {
-        request.check();GuideService p=provider(programme.channelId);
-        return p==null ? Collections.emptyList() : p.resolve(programme,request);
+        request.check();for(GuideService p:providers)if(p.supports(programme.channelId)){
+            List<Channel.Source> result=p.resolve(programme,request);if(!result.isEmpty())return result;
+        }return Collections.emptyList();
     }
     @Override public String officialReplayPage(Programme programme) {
-        GuideService p=provider(programme.channelId);return p==null ? "" : p.officialReplayPage(programme);
+        for(GuideService p:providers)if(p.supports(programme.channelId)){String url=p.officialReplayPage(programme);if(!url.isEmpty())return url;}return "";
     }
 }

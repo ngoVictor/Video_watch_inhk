@@ -1,4 +1,4 @@
-param([int]$VersionCode = 20, [string]$VersionName = '0.5.0-alpha', [string]$PrivateCatalogDir = '', [string]$SigningDirectory = '')
+param([int]$VersionCode = 21, [string]$VersionName = '0.6.0-alpha', [string]$PrivateCatalogDir = '', [string]$SigningDirectory = '', [string]$ProviderNativeDir = '')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $projectRoot
@@ -18,6 +18,7 @@ try {
     if ($VersionCode -lt 1 -or $VersionName -notmatch '^[A-Za-z0-9._-]+$') { throw 'Invalid release version.' }
     $buildTasks = @(':core:test', ':app:testReleaseUnitTest', ':app:lintRelease', ':app:assembleRelease', "-PappVersionCode=$VersionCode", "-PappVersionName=$VersionName")
     if ($PrivateCatalogDir) { $buildTasks += "-PprivateCatalogDir=$PrivateCatalogDir" }
+    if ($ProviderNativeDir) { $buildTasks += "-PproviderNativeDir=$ProviderNativeDir" }
     & (Join-Path $PSScriptRoot 'build.ps1') -Tasks $buildTasks
     $output = Join-Path $projectRoot 'artifacts\release'
     New-Item -ItemType Directory -Force $output | Out-Null
