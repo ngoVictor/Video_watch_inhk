@@ -39,6 +39,11 @@ public final class RepairInstrumentation extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
+            if("xmltv-batch".equals(suite)) {
+                checks=XmltvBatchChecks.run(this);
+                result.putString("stream","\nPASS: "+checks+" XMLTV batch contract assertions; external source observations saved separately.\n");
+                finish(Activity.RESULT_OK,result);return;
+            }
             if("xmltv-live".equals(suite)) {
                 checks=XmltvLiveChecks.run(this);
                 result.putString("stream","\nPASS: "+checks+" XMLTV live assertions; suite=xmltv-live completed.\n");

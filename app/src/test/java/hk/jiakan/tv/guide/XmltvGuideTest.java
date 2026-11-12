@@ -25,6 +25,27 @@ public class XmltvGuideTest {
             try{XmltvConfiguration.parse(value);fail("invalid config accepted");}catch(org.json.JSONException expected){assertNotNull(expected.getMessage());}
         }
     }
+    private String manyChannels(int count)throws Exception {
+        org.json.JSONObject json=new org.json.JSONObject(JSON);org.json.JSONArray channels=json.getJSONArray("channels");
+        for(int i=1;i<count;i++)channels.put(new org.json.JSONObject().put("id","demo."+i).put("name","频道"+i).put("group","卫视").put("sources",new org.json.JSONArray()));
+        return json.toString();
+    }
+    @Test public void largeCatalogueAllowsPartialGuideWithoutBorrowingOtherChannel()throws Exception {
+        XmltvConfiguration config=XmltvConfiguration.parse(manyChannels(100));assertEquals(100,config.channels.size());assertEquals(1,config.mappings.size());
+        int[] requests={0};XmltvProgramGuide guide=new XmltvProgramGuide(config,(url,r)->{requests[0]++;return bytes(XML);});
+        assertFalse(guide.supports("demo.99"));
+        assertTrue(guide.cached("demo.99",DAY,DAY+86400000).programmes.isEmpty());
+        assertTrue(guide.load("demo.99",DAY,DAY+86400000,new SafeHttp.Request(),true).source.contains("暂无节目单映射"));
+        assertEquals(0,requests[0]);guide.importSnapshot(bytes(XML),new SafeHttp.Request());
+        assertEquals(1,guide.cached("demo.one",DAY,DAY+86400000).programmes.size());
+        assertTrue(guide.cached("demo.99",DAY,DAY+86400000).programmes.isEmpty());
+    }
+    @Test public void fullDemoRejectsOverLimitUnknownKeysEmptyAndDuplicateMappings()throws Exception {
+        String two=manyChannels(2);
+        for(String value:new String[]{manyChannels(101),two.replace("\"demo.one\":\"one\"",""),two.replace("\"demo.one\":\"one\"","\"unknown\":\"one\""),two.replace("\"demo.one\":\"one\"","\"demo.one\":\"one\",\"demo.1\":\"one\"")}) {
+            try{XmltvConfiguration.parse(value);fail("invalid full demo accepted");}catch(org.json.JSONException expected){assertNotNull(expected.getMessage());}
+        }
+    }
     @Test public void parsesCrossMidnightWithExplicitTimezoneAndNoReplay()throws Exception {
         List<Programme> rows=parse(XML).query("demo.one",DAY,DAY+86400000L);assertEquals(1,rows.size());
         assertEquals("Cross & midnight",rows.get(0).title);assertEquals(DAY-1800000,rows.get(0).startUtcMillis);

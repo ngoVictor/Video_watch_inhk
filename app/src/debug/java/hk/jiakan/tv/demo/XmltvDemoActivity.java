@@ -132,7 +132,7 @@ public final class XmltvDemoActivity extends Activity {
         XmltvConfiguration next=XmltvConfiguration.parse(json);cancel();if(showingLive)closeLive();configuration=next;guide=new XmltvProgramGuide(next);
         List<String> names=new ArrayList<>();for(Channel c:next.channels)names.add(c.name);
         channels.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));enable(true);
-        source.setText("来源："+next.url+" · "+next.channels.size()+" 个显式映射频道");
+        source.setText("来源："+next.url+" · "+next.channels.size()+" 个频道 · "+next.mappings.size()+" 个节目单映射");
         displayed=Collections.emptyList();rows.clear();status.setText("配置已导入。请选择导入快照或在线刷新；还没有缓存。");
     }
     @Override protected void onActivityResult(int code,int result,Intent data){
@@ -167,6 +167,9 @@ public final class XmltvDemoActivity extends Activity {
     private void load(boolean online){
         if(guide==null)return;
         cancel();final int token=generation;final XmltvProgramGuide selected=guide;final Channel channel=channel();final long from=day();
+        if(!selected.supports(channel.id)){
+            displayed=Collections.emptyList();rows.clear();status.setText("该频道暂无节目单映射；有直播线路时可直接观看。");return;
+        }
         if(!online){try{render(selected.cached(channel.id,from,from+GuidePresentation.DAY),from);}catch(Exception e){displayed=Collections.emptyList();rows.clear();status.setText(e.getMessage());}return;}
         final SafeHttp.Request operation=new SafeHttp.Request();request=operation;status.setText("正在下载并完整解析 XMLTV…");
         pending=worker.submit(()->{try{
@@ -181,6 +184,7 @@ public final class XmltvDemoActivity extends Activity {
         status.setText(GuidePresentation.dateTitle(from,System.currentTimeMillis())+" · "+displayed.size()+" 条节目 · "+result.source+(result.stale ? " · 下载失败，显示旧缓存" : ""));
     }
     private void openExisting(){
+        if(guide!=null && !guide.supports(channel().id)){status.setText("该频道暂无节目单映射；有直播线路时可直接观看。");return;}
         if(guide==null || !guide.hasCache()){status.setText("请先载入节目快照");return;}
         cancel();dialog=new ProgrammeDialog(this,channel(),guide,worker,new ProgrammeDialog.Listener(){
             @Override public void live(Channel c){play(c);}

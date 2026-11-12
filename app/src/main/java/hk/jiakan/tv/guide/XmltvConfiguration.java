@@ -10,6 +10,7 @@ import static hk.jiakan.tv.data.JsonFields.integer;
 
 /** Experimental optional metadata; the normal catalogue consumer remains unchanged. */
 public final class XmltvConfiguration {
+    public static final int MAX_CHANNELS=100;
     public final String url;
     public final List<Channel> channels;
     public final Map<String,String> mappings;
@@ -19,7 +20,7 @@ public final class XmltvConfiguration {
     }
     public static XmltvConfiguration parse(String json) throws JSONException {
         Catalog catalog=new CatalogParser().parse(json);
-        if(catalog.channels.size()>3) throw new JSONException("Demo 最多三个频道");
+        if(catalog.channels.size()>MAX_CHANNELS) throw new JSONException("Demo 最多100个频道");
         JSONObject epg=new JSONObject(json).getJSONObject("epg");
         integer(epg,"schemaVersion",1,1);
         if(!"xmltv".equals(epg.getString("format"))) throw new JSONException("仅支持 XMLTV");
@@ -27,9 +28,13 @@ public final class XmltvConfiguration {
         if(url.length()>2048) throw new JSONException("节目单地址过长");
         try {SafeHttp.validate(url,true);} catch(IllegalArgumentException e){throw new JSONException("节目单需要 HTTPS 地址");}
         JSONObject input=epg.getJSONObject("mappings");
-        if(input.length()!=catalog.channels.size()) throw new JSONException("频道映射须一一对应");
+        if(input.length()==0) throw new JSONException("至少需要一个节目单映射");
+        Set<String> channelIds=new HashSet<>();for(Channel c:catalog.channels)channelIds.add(c.id);
+        for(Iterator<String> keys=input.keys();keys.hasNext();)if(!channelIds.contains(keys.next()))
+            throw new JSONException("节目单映射包含未知频道");
         Map<String,String> mappings=new LinkedHashMap<>();Set<String> upstream=new HashSet<>();
         for(Channel c:catalog.channels) {
+            if(!input.has(c.id))continue;
             Object value=input.get(c.id);
             if(!(value instanceof String)) throw new JSONException("映射 ID 须为文字");
             String id=(String)value;

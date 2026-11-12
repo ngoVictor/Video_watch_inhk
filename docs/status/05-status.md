@@ -1,5 +1,7 @@
 # 当前基线
 
+2026-11-12 [全量外部目录Debug实验](../reviews/2026-11-12-xmltv-full-demo.md)完成，基于5e53015在codex/ysp-full-demo。实验上限100台，支持部分节目单映射并为无映射频道清空旧节目，直播独立可用；普通目录/播放引擎/回看/Release入口未变。core32、Android JVM111、Lint0错误/16警告，Debug及测试APK通过。Android35模拟器62条外部目录逐项观测，58个有源条目全部音画及后续8秒推进成功、4个空源禁播；7项契约断言通过。APK内置频道0，未加入私人配置或发布线上App，未操作家庭设备或宣称长时稳定。
+
 2026-11-12 [XMLTV→直播衔接 demo](../reviews/2026-11-12-xmltv-live-demo.md)完成，基于af02a7d创建codex/xmltv-live-demo。Debug界面按稳定channelId使用外部目录的既有sources，支持直播按钮、当前节目回调、返回释放与前后台恢复；无源频道明确禁播。项目模拟器12项直播及309项节目单检查通过，两个有线路的真实频道短时音画成功；core32/Android109、Lint0错误/16警告、Debug APK与文档检查通过。需重新导入新版含sources目录；未扩展回看、修改正式数据、推送发布或操作家庭设备。
 
 2026-11-03 本地 [XMLTV 节目单 demo](../reviews/2026-11-03-xmltv-demo.md)完成，位于 codex/xmltv-demo 分支。独立 Debug 包从外部 JSON 取得来源/映射，支持 XML/gzip、会话快照、在线刷新和现有节目单展示；真实三频道103条节目逐项对照及318项模拟器断言通过，Android在线成功。core32/Android109、Lint0错误/15警告、Debug APK和文档检查通过。未扩展回看、改变正式 provider 路由或发布；线上版本与家庭设备均未变。试用见[说明](../usage/02-xmltv-demo.md)。

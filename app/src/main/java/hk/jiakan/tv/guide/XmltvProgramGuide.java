@@ -25,13 +25,15 @@ public final class XmltvProgramGuide implements GuideService {
         request.commit(()->entry=new Entry(parsed,"XMLTV · 导入快照（未验证 App 在线下载）",false));
     }
     public Result cached(String id,long from,long until)throws IOException {
-        new GuideWindow(from,until);Entry current=entry;
+        new GuideWindow(from,until);
+        if(!supports(id))return new Result(Collections.emptyList(),false,"该频道暂无节目单映射");
+        Entry current=entry;
         if(current==null)throw new IOException("没有缓存，请先导入 XML 或在线刷新");
         return new Result(current.snapshot.query(id,from,until),current.stale,current.source);
     }
     @Override public Result load(String id,long from,long until,SafeHttp.Request request,boolean refresh)throws Exception {
         request.check();new GuideWindow(from,until);
-        if(!supports(id))return new Result(Collections.emptyList(),false,"");
+        if(!supports(id))return new Result(Collections.emptyList(),false,"该频道暂无节目单映射");
         if(!refresh && hasCache())return cached(id,from,until);
         try {
             XmltvParser.Snapshot parsed=XmltvParser.parse(loader.load(config.url,request),config.mappings,request);
