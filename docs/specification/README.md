@@ -1,5 +1,7 @@
 # 文档索引
 
+- [07-armv7-provider](07-armv7-provider.md)
+
 - [01-requirements](01-requirements.md)
 - [02-architecture](02-architecture.md)
 - [03-data-contracts](03-data-contracts.md)

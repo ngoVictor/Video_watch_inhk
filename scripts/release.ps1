@@ -1,4 +1,4 @@
-param([int]$VersionCode = 21, [string]$VersionName = '0.6.0-alpha', [string]$PrivateCatalogDir = '', [string]$SigningDirectory = '', [string]$ProviderNativeDir = '')
+param([int]$VersionCode = 22, [string]$VersionName = '0.6.1-alpha', [string]$PrivateCatalogDir = '', [string]$SigningDirectory = '', [string]$ProviderNativeDir = '')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $projectRoot

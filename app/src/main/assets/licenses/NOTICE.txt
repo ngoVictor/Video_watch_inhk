@@ -21,3 +21,8 @@ https://github.com/judy-gotv/YSP-Yang/tree/ccab70cf0279f8eaf61c38828752f07405a1e
 逐文件散列见 publishing/yangshipin-runtime-sources.json。
 该上游快照未附 LICENSE，不因本项目 MIT 许可获得再授权；
 当前带模块安装包仅供本地验证，公开分发授权尚未确认。
+
+32位Wasm解释器：Wasmi 0.40.0（MIT/Apache-2.0），
+Copyright (c) 2018-2024 Robin Freyler；MIT文本见wasmi-MIT.txt。
+https://github.com/wasmi-labs/wasmi/tree/v0.40.0
+32位构建在固定上游副本上应用scripts/wasmi_adaptation.py的API适配。

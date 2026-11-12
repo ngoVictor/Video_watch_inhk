@@ -3,7 +3,8 @@
   "commit": "ccab70cf0279f8eaf61c38828752f07405a1ee70",
   "rust": "1.98.0",
   "ndk": "27.2.12479018",
-  "scope": "Unmodified upstream runtime modules and assets; fetched explicitly, not private channels or sessions",
+  "scope": "Hash-verified upstream inputs and assets; 32-bit builds apply scripts/wasmi_adaptation.py in an isolated build copy; no private channels or sessions",
+  "interpreter": {"crate": "wasmi", "version": "0.40.0", "abis": ["armeabi-v7a", "x86"]},
   "files": {
     "rust-src/assets/cmg.wasm": "87c07fafe19e59ceb39a216913a00da5d10b14aa20177beb9d60562efff0cd34",
     "rust-src/assets/cmg.worker.js": "b1fec3882d91810fe384d7bc79a72b50bfb21321e06ce01abc6e8c3f0b26eacf",

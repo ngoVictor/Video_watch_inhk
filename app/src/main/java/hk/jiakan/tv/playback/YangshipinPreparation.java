@@ -44,7 +44,7 @@ public final class YangshipinPreparation implements SourcePreparation {
                 main.post(()->{if(current==operation && !operation.cancelled)callback.ready(uri);});
             } catch(Exception | LinkageError failure) {
                 operation.close();
-                String reason="region_restricted".equals(failure.getMessage())?"region_restricted":"provider_failed";
+                String reason=failure instanceof SocketTimeoutException?"provider_timeout":"region_restricted".equals(failure.getMessage())?"region_restricted":"native_start_failed".equals(failure.getMessage())?"native_start_failed":"provider_failed";
                 main.post(()->{if(current==operation)callback.failed(reason);});
             }
         });

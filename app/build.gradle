@@ -12,8 +12,8 @@ android {
         minSdk 23
         targetSdk 35
         testInstrumentationRunner 'hk.jiakan.tv.RepairInstrumentation'
-        versionCode = Integer.parseInt((project.findProperty('appVersionCode') ?: '21').toString())
-        versionName = (project.findProperty('appVersionName') ?: '0.6.0-alpha').toString()
+        versionCode = Integer.parseInt((project.findProperty('appVersionCode') ?: '22').toString())
+        versionName = (project.findProperty('appVersionName') ?: '0.6.1-alpha').toString()
         manifestPlaceholders = [mainActivityEnabled: 'true', xmltvDemoEnabled: 'false', appLabel: '@string/app_name']
         buildConfigField 'boolean', 'ON_DEVICE_DEMO', 'false'
     }

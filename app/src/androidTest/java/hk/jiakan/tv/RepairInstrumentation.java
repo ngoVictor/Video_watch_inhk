@@ -39,6 +39,10 @@ public final class RepairInstrumentation extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
+            if("source-unavailable".equals(suite)){
+                checks=SourceSelectionChecks.unavailable(this);
+                result.putString("stream","\nPASS: "+checks+" unavailable-module assertions.\n");finish(Activity.RESULT_OK,result);return;
+            }
             if("source-selection".equals(suite) || "source-preference-restart".equals(suite)){
                 checks=SourceSelectionChecks.run(this,"source-preference-restart".equals(suite));
                 result.putString("stream","\nPASS: "+checks+" source-selection assertions; suite="+suite+" completed.\n");finish(Activity.RESULT_OK,result);return;

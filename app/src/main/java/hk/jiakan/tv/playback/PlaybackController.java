@@ -48,6 +48,7 @@ public final class PlaybackController {
     private final StableSourceStore stableSources;
     private final UserSourcePreferences userSources;
     private final SourcePreparation preparation;
+    private final java.util.Map<String,String> sourceFailures=new java.util.HashMap<>();
     private boolean preparing;
     private long prepareAt;
     private ExoPlayer player;
@@ -63,7 +64,7 @@ public final class PlaybackController {
             if(!active) return;
             if(preparing && online()) {
                 if(SystemClock.elapsedRealtime()-prepareAt>=45_000) {
-                    log.add("source_prepare_timeout");execute(policy.error(SystemClock.elapsedRealtime(),true));
+                    preparationFailed(policy.current(),"prepare_timeout");
                 }
                 handler.postDelayed(this,1000);return;
             }
@@ -101,6 +102,13 @@ public final class PlaybackController {
     public void suspend() { active=false; handler.removeCallbacks(tick); releasePlayer(); }
     public Channel channel() { return channel; }
     public Channel.Source currentSource(){return policy.current();}
+    public String sourceState(Channel selected,Channel.Source source){
+        String failure=sourceFailures.get(source.id+"\n"+source.configurationIdentity());
+        if(failure!=null)return "上次失败："+failure;
+        if(active && channel!=null && channel.id.equals(selected.id) && policy.current()!=null
+                && policy.current().id.equals(source.id))return preparing?"连接中":player!=null && player.getPlaybackState()==Player.STATE_READY?"播放中":"连接中";
+        return "";
+    }
     public Channel.Source favoriteSource(Channel channel){return userSources.get(channel);}
     public void favoriteSource(Channel channel,Channel.Source source){userSources.set(channel,source);}
     public void setMode(PlaybackMode mode) { this.mode=mode; policy.setMode(mode); quality(policy.isLowered()); }
@@ -129,7 +137,10 @@ public final class PlaybackController {
             case WAIT_NETWORK: case WAIT_RETRY: case NO_SOURCE: releasePlayer(); break;
         }
         String message=action.reason;
-        if(action.kind==FailoverPolicy.Kind.WAIT_RETRY) message="线路暂不可用，"+Math.max(1,(action.retryAt-SystemClock.elapsedRealtime()+999)/1000)+"秒后自动重试";
+        if(action.kind==FailoverPolicy.Kind.WAIT_RETRY) {
+            Channel.Source attempted=policy.current();String failure=attempted==null?null:sourceFailures.get(attempted.id+"\n"+attempted.configurationIdentity());
+            message=(failure==null?"线路暂不可用":failure)+"，"+Math.max(1,(action.retryAt-SystemClock.elapsedRealtime()+999)/1000)+"秒后自动重试";
+        }
         showStatus(message);
     }
     private void showStatus(String message) {
@@ -145,6 +156,7 @@ public final class PlaybackController {
     }
     private void start(Channel.Source source,boolean softwareAudio) {
         releasePlayer(); final long token=generation;
+        sourceFailures.remove(source.id+"\n"+source.configurationIdentity());
         preparing=true;prepareAt=SystemClock.elapsedRealtime();
         showStatus("yangshipin".equals(source.type) ? "正在准备本频道直播…" : "正在连接线路");
         preparation.open(source,new SourcePreparation.Callback() {
@@ -156,10 +168,16 @@ public final class PlaybackController {
             }
             @Override public void failed(String reason) {
                 if(token!=generation || !active)return;
-                preparing=false;log.add("source_prepare_failed source="+source.id+" reason="+reason);
-                execute(policy.error(SystemClock.elapsedRealtime(),online()));
+                preparationFailed(source,reason);
             }
         });
+    }
+    private void preparationFailed(Channel.Source source,String reason){
+        preparing=false;String text=SourceFailures.display(reason);
+        sourceFailures.put(source.id+"\n"+source.configurationIdentity(),text);
+        log.add("source_prepare_failed source="+source.id+" reason="+reason);
+        execute(policy.error(SystemClock.elapsedRealtime(),online()));
+        listener.notice(text+"；将按自动策略重试或换源");
     }
     private void startResolved(Channel.Source source,boolean softwareAudio,String uri,long token) {
         DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory()

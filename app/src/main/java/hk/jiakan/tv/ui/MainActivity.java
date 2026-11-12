@@ -251,7 +251,7 @@ public final class MainActivity extends Activity implements PlaybackController.L
         if(resolved==null){status("频道已不在目录中");return;}
         final Channel channel=resolved;
         SourceSelectionDialog.show(this,channel,playback.channel()!=null && channel.id.equals(playback.channel().id)?playback.currentSource():null,
-                playback.favoriteSource(channel),new SourceSelectionDialog.Listener(){
+                playback.favoriteSource(channel),source->playback.sourceState(channel,source),new SourceSelectionDialog.Listener(){
             private Channel latest(){if(catalog!=null)for(Channel item:catalog.channels)if(item.id.equals(channel.id))return item;return null;}
             private Channel.Source match(Channel latest,Channel.Source source){
                 if(latest!=null)for(Channel.Source item:latest.sources)if(item.id.equals(source.id) && item.configurationIdentity().equals(source.configurationIdentity()))return item;

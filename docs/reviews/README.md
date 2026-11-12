@@ -1,5 +1,7 @@
 # 文档索引
 
+- [2026-11-13-armv7-provider](2026-11-13-armv7-provider.md)
+
 - [2026-11-12-mixed-sources-and-preferences](2026-11-12-mixed-sources-and-preferences.md)
 
 - [2026-11-12-ondevice-mixed-demo](2026-11-12-ondevice-mixed-demo.md)

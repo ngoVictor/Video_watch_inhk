@@ -60,6 +60,27 @@ final class SourceSelectionChecks {
     private JSONObject direct(String id,String url,int priority)throws Exception{return new JSONObject().put("id",id).put("type","http").put("url",url).put("priority",priority).put("mimeType","video/mp4");}
     private JSONObject channel(String id,JSONArray sources)throws Exception{return new JSONObject().put("id",id).put("name",id).put("group","央视").put("sources",sources);}
     static int run(Instrumentation runner,boolean restart)throws Exception{return new SourceSelectionChecks().execute(runner,restart);}
+    static int unavailable(Instrumentation runner)throws Exception{return new SourceSelectionChecks().unavailableModule(runner);}
+    private int unavailableModule(Instrumentation instrumentation)throws Exception{
+        runner=instrumentation;context=runner.getTargetContext();folder=context.getFilesDir();
+        check(context.getPackageName().endsWith(".localtest"),"use isolated local package");
+        check(!YangshipinPreparation.available(),"this suite requires a deliberately module-free APK");
+        try(Fixture fixture=new Fixture(java.nio.file.Files.readAllBytes(new File(folder,"fallback.mp4").toPath()))){
+            context.getSharedPreferences("settings",0).edit().clear().putString("catalogUrl","").putString("updateUrl","").putString("lastChannel","sample.abi").commit();
+            context.getSharedPreferences("user-source-preferences",0).edit().clear().commit();
+            JSONObject provider=new JSONObject().put("id","missing-api").put("type","yangshipin").put("priority",100).put("cnlid","123").put("livepid","456");
+            String raw=new JSONObject().put("schemaVersion",2).put("revision",4).put("channels",new JSONArray().put(channel("sample.abi",new JSONArray().put(provider).put(direct("backup","http://127.0.0.1:"+fixture.port()+"/ok.mp4",80))))).toString();
+            write("channels.json",raw);Channel c=new CatalogParser().parse(raw).channels.get(0);
+            new UserSourcePreferences(context).set(c,c.sources.get(0));launch();awaitSource("backup",15000);awaitOutput(15000);
+            check("missing-api".equals(new UserSourcePreferences(context).get(c).id),"missing module erased favorite");
+            AtomicReference<String> state=new AtomicReference<>("");ui(()->state.set(playback().sourceState(c,c.sources.get(0))));
+            check(state.get().contains("系统不支持") && !state.get().contains("超时"),"ABI failure hidden as timeout");
+            menu();capture("source-unavailable.png");
+            runner.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+            report.put("favoritePreserved",true).put("fallbackPlaying",true).put("unsupportedModuleVisible",true).put("passed",true).put("assertions",checks);
+            write("source-unavailable-result.json",report.toString(2));return checks;
+        }finally{if(activity!=null)ui(activity::finish);}
+    }
     private int execute(Instrumentation instrumentation,boolean restart)throws Exception{
         runner=instrumentation;context=runner.getTargetContext();folder=context.getFilesDir();
         check(context.getPackageName().endsWith(".localtest"),"use isolated localIntegration package");
@@ -114,6 +135,7 @@ final class SourceSelectionChecks {
                 capture("source-provider-live.png");report.put("realProviderStartupMs",startup).put("videoFrames",after[0]).put("audioBuffers",after[1]).put("positionMs",after[2]);
                 ui(()->report.put("events",((hk.jiakan.tv.diagnostics.EventLog)field(activity,"log")).snapshot()));
             }
+            report.put("processBits",android.os.Process.is64Bit()?64:32).put("providerAvailable",YangshipinPreparation.available());
             report.put("passed",true);return checks;
         }catch(Throwable error){report.put("passed",false).put("error",error.toString());throw error;}
         finally{
