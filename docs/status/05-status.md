@@ -1,5 +1,7 @@
 # 当前基线
 
+2026-11-12 [XMLTV→直播衔接 demo](../reviews/2026-11-12-xmltv-live-demo.md)完成，基于af02a7d创建codex/xmltv-live-demo。Debug界面按稳定channelId使用外部目录的既有sources，支持直播按钮、当前节目回调、返回释放与前后台恢复；无源频道明确禁播。项目模拟器12项直播及309项节目单检查通过，两个有线路的真实频道短时音画成功；core32/Android109、Lint0错误/16警告、Debug APK与文档检查通过。需重新导入新版含sources目录；未扩展回看、修改正式数据、推送发布或操作家庭设备。
+
 2026-11-03 本地 [XMLTV 节目单 demo](../reviews/2026-11-03-xmltv-demo.md)完成，位于 codex/xmltv-demo 分支。独立 Debug 包从外部 JSON 取得来源/映射，支持 XML/gzip、会话快照、在线刷新和现有节目单展示；真实三频道103条节目逐项对照及318项模拟器断言通过，Android在线成功。core32/Android109、Lint0错误/15警告、Debug APK和文档检查通过。未扩展回看、改变正式 provider 路由或发布；线上版本与家庭设备均未变。试用见[说明](../usage/02-xmltv-demo.md)。
 
 线上版本为 [0.5.0-alpha / 20](https://github.com/ngoVictor/Video_watch_inhk/releases/tag/v0.5.0-alpha)，应用源码标签6c1e940，包名 hk.jiakan.tv，原签名保持。公开 APK SHA-256：c33f197a51107e41edbf8182351d92fa4ad2e19b8a587c2febeb96f57f54fc32。公开发行不带频道或凭据；完整依赖源码分卷附在 Release。
