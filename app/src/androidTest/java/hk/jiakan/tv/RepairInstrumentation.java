@@ -39,6 +39,11 @@ public final class RepairInstrumentation extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
+            if("mixed-ondevice".equals(suite)) {
+                checks=OnDeviceMixedChecks.run(this);
+                result.putString("stream","\nPASS: "+checks+" on-device mixed-source assertions; suite=mixed-ondevice completed.\n");
+                finish(Activity.RESULT_OK,result);return;
+            }
             if("xmltv-batch".equals(suite)) {
                 checks=XmltvBatchChecks.run(this);
                 result.putString("stream","\nPASS: "+checks+" XMLTV batch contract assertions; external source observations saved separately.\n");

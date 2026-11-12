@@ -4,3 +4,4 @@
 - [02-architecture](02-architecture.md)
 - [03-data-contracts](03-data-contracts.md)
 - [04-xmltv-demo](04-xmltv-demo.md)
+- [05-ondevice-mixed-demo](05-ondevice-mixed-demo.md)

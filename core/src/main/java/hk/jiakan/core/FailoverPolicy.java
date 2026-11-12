@@ -66,6 +66,7 @@ public final class FailoverPolicy {
             preferred.put(channel.id,new Preferred(source,now));
     }
     public void retryAudio(long now) { resetObservation(now); }
+    public void prepared(long now) { resetObservation(now); }
 
     public Action sample(long now, boolean online, boolean intended, boolean buffering, long newPosition) {
         if (sources.isEmpty()) return NONE;
@@ -153,8 +154,8 @@ public final class FailoverPolicy {
         attemptAt = bufferAt = progressAt = stableAt = now; qualityGrace = 0;
     }
     private Action action(Kind kind, String reason) { return new Action(kind, null, reason, 0); }
-    private static String identity(Channel.Source source) { return source.id+"\n"+source.url; }
+    private static String identity(Channel.Source source) { return source.id+"\n"+source.configurationIdentity(); }
     private static boolean same(Channel.Source left,Channel.Source right) {
-        return left.id.equals(right.id) && left.url.equals(right.url);
+        return left.id.equals(right.id) && left.configurationIdentity().equals(right.configurationIdentity());
     }
 }

@@ -28,7 +28,7 @@ public final class StableSourceStore {
             if(confirmedWallAt<0 || confirmedWallAt>wallNow) return;
             StableSourcePreference old=StableSourcePreference.decode(raw);
             Channel.Source previous=old==null ? null : old.match(channel,wallNow);
-            if(previous!=null && previous.id.equals(preferred.id) && previous.url.equals(preferred.url)
+            if(previous!=null && previous.id.equals(preferred.id) && previous.configurationIdentity().equals(preferred.configurationIdentity())
                     && confirmedWallAt-old.savedAt<3_600_000L) return;
             // The core returns the exact current catalog source; validate even this boundary.
             StableSourcePreference next=new StableSourcePreference(channel.id,preferred,confirmedWallAt);

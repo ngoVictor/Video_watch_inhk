@@ -1,5 +1,7 @@
 # 文档索引
 
+- [2026-11-12-ondevice-mixed-demo](2026-11-12-ondevice-mixed-demo.md)
+
 - [2026-11-12-xmltv-full-demo](2026-11-12-xmltv-full-demo.md)
 
 - [2026-11-03-baseline](2026-11-03-baseline.md)

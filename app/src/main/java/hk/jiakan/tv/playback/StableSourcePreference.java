@@ -10,7 +10,7 @@ final class StableSourcePreference {
     final String channelId,sourceId,urlHash;
     final long savedAt;
     StableSourcePreference(String channelId,Channel.Source source,long savedAt) {
-        this(channelId,source.id,hash(source.url),savedAt);
+        this(channelId,source.id,hash(source.configurationIdentity()),savedAt);
     }
     private StableSourcePreference(String channelId,String sourceId,String urlHash,long savedAt) {
         this.channelId=channelId;this.sourceId=sourceId;this.urlHash=urlHash;this.savedAt=savedAt;
@@ -31,7 +31,7 @@ final class StableSourcePreference {
     }
     Channel.Source match(Channel channel,long now) {
         if(!channelId.equals(channel.id) || now<savedAt || now-savedAt>86_400_000L) return null;
-        for(Channel.Source source:channel.sources) if(sourceId.equals(source.id) && urlHash.equals(hash(source.url))) return source;
+        for(Channel.Source source:channel.sources) if(sourceId.equals(source.id) && urlHash.equals(hash(source.configurationIdentity()))) return source;
         return null;
     }
     private static String hash(String value) {

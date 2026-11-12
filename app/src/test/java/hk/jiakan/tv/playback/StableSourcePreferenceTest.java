@@ -26,4 +26,12 @@ public class StableSourcePreferenceTest {
         assertNull(StableSourcePreference.decode("not json"));assertNull(StableSourcePreference.decode("{}"));
         assertNull(StableSourcePreference.decode(saved.encode().replace("1000","-1")));
     }
+    @Test public void providerPreferenceUsesLogicalIdentityAndRejectsChangedOfficialChannel() {
+        Channel.Source source=Channel.Source.yangshipin("api","123","456",80);
+        Channel c=new Channel("c","c","央视","",Collections.singletonList(source));
+        StableSourcePreference saved=StableSourcePreference.decode(new StableSourcePreference("c",source,1000).encode());
+        assertSame(source,saved.match(c,2000));
+        Channel changed=new Channel("c","c","央视","",Collections.singletonList(Channel.Source.yangshipin("api","123","789",80)));
+        assertNull(saved.match(changed,2000));
+    }
 }

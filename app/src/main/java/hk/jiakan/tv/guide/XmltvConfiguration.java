@@ -19,7 +19,10 @@ public final class XmltvConfiguration {
         this.mappings=Collections.unmodifiableMap(mappings);
     }
     public static XmltvConfiguration parse(String json) throws JSONException {
-        Catalog catalog=new CatalogParser().parse(json);
+        return parse(json,false);
+    }
+    public static XmltvConfiguration parse(String json,boolean mixed) throws JSONException {
+        Catalog catalog=mixed?new CatalogParser().parseMixedDemo(json):new CatalogParser().parse(json);
         if(catalog.channels.size()>MAX_CHANNELS) throw new JSONException("Demo 最多100个频道");
         JSONObject epg=new JSONObject(json).getJSONObject("epg");
         integer(epg,"schemaVersion",1,1);

@@ -46,6 +46,9 @@ public final class PlaybackController {
     private final FailoverPolicy policy=new FailoverPolicy();
     private final PlaybackProgress progress=new PlaybackProgress();
     private final StableSourceStore stableSources;
+    private final SourcePreparation preparation;
+    private boolean preparing;
+    private long prepareAt;
     private ExoPlayer player;
     private PlaybackMode mode=PlaybackMode.QUALITY;
     private final AudioHealth audioHealth=new AudioHealth();
@@ -57,6 +60,12 @@ public final class PlaybackController {
     private final Runnable tick=new Runnable() {
         @Override public void run() {
             if(!active) return;
+            if(preparing && online()) {
+                if(SystemClock.elapsedRealtime()-prepareAt>=45_000) {
+                    log.add("source_prepare_timeout");execute(policy.error(SystemClock.elapsedRealtime(),true));
+                }
+                handler.postDelayed(this,1000);return;
+            }
             boolean intended=player==null || (player.getPlayWhenReady() && player.getPlaybackSuppressionReason()==Player.PLAYBACK_SUPPRESSION_REASON_NONE);
             if(player!=null && audioHealth.failed(SystemClock.elapsedRealtime(),intended && player.getPlaybackState()==Player.STATE_READY,
                     !player.getCurrentTracks().isEmpty(),PlaybackProfiles.hasAudio(player.getCurrentTracks()))) {
@@ -71,7 +80,11 @@ public final class PlaybackController {
         }
     };
     public PlaybackController(Context context,PlayerView view,Listener listener,EventLog log) {
+        this(context,view,listener,log,SourcePreparation.direct());
+    }
+    public PlaybackController(Context context,PlayerView view,Listener listener,EventLog log,SourcePreparation preparation) {
         this.context=context.getApplicationContext(); this.view=view; this.listener=listener; this.log=log;
+        this.preparation=preparation;
         stableSources=new StableSourceStore(this.context);
     }
     public void tune(Channel channel) {
@@ -123,8 +136,25 @@ public final class PlaybackController {
     }
     private void start(Channel.Source source,boolean softwareAudio) {
         releasePlayer(); final long token=generation;
+        preparing=true;prepareAt=SystemClock.elapsedRealtime();
+        showStatus("yangshipin".equals(source.type) ? "正在准备本频道直播…" : "正在连接线路");
+        preparation.open(source,new SourcePreparation.Callback() {
+            @Override public void ready(String uri) {
+                if(token!=generation || !active)return;
+                preparing=false;policy.prepared(SystemClock.elapsedRealtime());
+                log.add("source_prepared type="+source.type+" source="+source.id+" elapsedMs="+(SystemClock.elapsedRealtime()-prepareAt));
+                startResolved(source,softwareAudio,uri,token);
+            }
+            @Override public void failed(String reason) {
+                if(token!=generation || !active)return;
+                preparing=false;log.add("source_prepare_failed source="+source.id+" reason="+reason);
+                execute(policy.error(SystemClock.elapsedRealtime(),online()));
+            }
+        });
+    }
+    private void startResolved(Channel.Source source,boolean softwareAudio,String uri,long token) {
         DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory()
-                .setConnectTimeoutMs(6000).setReadTimeoutMs(6000).setAllowCrossProtocolRedirects(false)
+                .setConnectTimeoutMs(6000).setReadTimeoutMs("yangshipin".equals(source.type)?20_000:6000).setAllowCrossProtocolRedirects(false)
                 .setUserAgent("JiaKanTV/0.1");
         player=new ExoPlayer.Builder(context)
                 .setRenderersFactory(PlaybackProfiles.renderers(context,softwareAudio))
@@ -180,10 +210,10 @@ public final class PlaybackController {
                 if(token==generation) log.add("audio_output_started source="+source.id);
             }
         });
-        MediaItem.Builder media=new MediaItem.Builder().setUri(source.url).setMediaId(channel.id);
+        MediaItem.Builder media=new MediaItem.Builder().setUri(uri).setMediaId(channel.id);
         if(!source.mimeType.isEmpty()) media.setMimeType(source.mimeType);
         MediaItem item=media.build();
-        if(Util.inferContentType(android.net.Uri.parse(source.url),source.mimeType.isEmpty()?null:source.mimeType)==C.CONTENT_TYPE_HLS)
+        if(Util.inferContentType(android.net.Uri.parse(uri),source.mimeType.isEmpty()?null:source.mimeType)==C.CONTENT_TYPE_HLS)
             player.setMediaSource(new HlsMediaSource.Factory(new HlsDataSources(http)).createMediaSource(item));
         else player.setMediaItem(item);
         player.prepare(); player.play();
@@ -193,7 +223,7 @@ public final class PlaybackController {
         if(player!=null) PlaybackProfiles.apply(player,mode,low);
     }
     private void releasePlayer() {
-        generation++; audioHealth.reset(); progress.reset(); listener.qualityLabel("");
+        generation++; preparing=false;preparation.close();audioHealth.reset(); progress.reset(); listener.qualityLabel("");
         if(player!=null) { view.setPlayer(null); player.release(); player=null; }
     }
 }

@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 def xmltvDemo = providers.gradleProperty('xmltvDemo').map { it == 'true' }.getOrElse(false)
+def onDeviceDemo = providers.gradleProperty('onDeviceDemo').map { it == 'true' }.getOrElse(false)
+def onDeviceNativeDir = providers.gradleProperty('onDeviceNativeDir')
 android {
     namespace 'hk.jiakan.tv'
     compileSdk 35
@@ -11,6 +13,7 @@ android {
         versionCode = Integer.parseInt((project.findProperty('appVersionCode') ?: '20').toString())
         versionName = (project.findProperty('appVersionName') ?: '0.5.0-alpha').toString()
         manifestPlaceholders = [mainActivityEnabled: 'true', xmltvDemoEnabled: 'false']
+        buildConfigField 'boolean', 'ON_DEVICE_DEMO', 'false'
     }
     signingConfigs {
         release {
@@ -24,16 +27,19 @@ android {
     }
     buildTypes {
         debug {
-            if (xmltvDemo) {
-                applicationIdSuffix '.xmltvdemo'
+            if (xmltvDemo || onDeviceDemo) {
+                applicationIdSuffix onDeviceDemo?'.mixedemo':'.xmltvdemo'
                 versionNameSuffix '-xmltv-demo'
                 manifestPlaceholders = [mainActivityEnabled: 'false', xmltvDemoEnabled: 'true']
             }
+            buildConfigField 'boolean', 'ON_DEVICE_DEMO', onDeviceDemo.toString()
+            if(onDeviceDemo && !onDeviceNativeDir.isPresent()) throw new GradleException('onDeviceDemo requires explicit onDeviceNativeDir')
         }
         release { signingConfig signingConfigs.release }
     }
     // Private inputs are opt-in, never implicitly loaded by a release build.
     sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('catalogAssets')] } }
+    if(onDeviceDemo) sourceSets.debug.jniLibs.srcDir(rootProject.file(onDeviceNativeDir.get()))
     buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
