@@ -1,6 +1,8 @@
 # XMLTV 本地 demo 验证
 
-实现范围见[规范](../specification/04-xmltv-demo.md)，试用步骤见[使用说明](../usage/02-xmltv-demo.md)。实验基于 5fd15d5，在本地 codex/xmltv-demo 分支；没有发布、推送或操作家庭设备。
+> 历史记录：正文中的版本、数量、端口和验证结论属于所列日期。现状以[当前状态](../status/05-status.md)为准；旧本地产物可能已清理，不作为当前启动步骤。
+
+实现范围见[规范](../specification/04-xmltv.md)，试用步骤见[使用说明](../development/07-isolated-testing.md)。实验基于 5fd15d5，在本地 codex/xmltv-demo 分支；没有发布、推送或操作家庭设备。
 
 ## 结果
 

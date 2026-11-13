@@ -1,5 +1,6 @@
-# 文档索引
+# 使用说明
 
-- [01-operation](01-operation.md)
-- [02-xmltv-demo](02-xmltv-demo.md)
-- [03-source-selection](03-source-selection.md)
+- [电视操作与节目单](01-operation.md)
+- [按频道选择直播源](03-source-selection.md)
+
+开发者的Debug导入入口统一见[隔离测试](../development/07-isolated-testing.md)。
